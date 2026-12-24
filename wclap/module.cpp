@@ -99,6 +99,12 @@ public:
         freeApplied();
     }
 
+    void prepareToPlay (double rate, int maxFrames) override
+    {
+        Processor::prepareToPlay (rate, maxFrames);
+        catchUp(); // the engine starts with its effects queued
+    }
+
     void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override
     {
         applyEdits(); // the wrapper holds the callback lock

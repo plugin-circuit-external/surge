@@ -339,8 +339,13 @@ struct ParameterIDCounter
     }
     ~ParameterIDCounter()
     {
-        head = nullptr;
         tail = nullptr;
+
+        // One by one: a chain of nearly 800 destructors is too deep for the stack of a browser worker
+        while (head)
+        {
+            head = std::move(head->next);
+        }
     }
 
     typedef std::shared_ptr<ParameterIDPromise> promise_t;
