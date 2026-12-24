@@ -506,7 +506,9 @@ SurgeGUIEditor::SurgeGUIEditor(SurgeSynthEditor *jEd, SurgeSynthesizer *synth)
 
     juceEditor->processor.undoManager->resetEditor(this);
 
+#ifndef SURGE_SKIP_ODDSOUND_MTS
     synth->storage.uiThreadChecksTunings = true;
+#endif
 }
 
 SurgeGUIEditor::~SurgeGUIEditor()
@@ -521,7 +523,9 @@ SurgeGUIEditor::~SurgeGUIEditor()
     populateDawExtraState(synth); // If I must die, leave my state for future generations
     synth->storage.getPatch().dawExtraState.isPopulated = isPop;
     synth->storage.removeErrorListener(this);
+#ifndef SURGE_SKIP_ODDSOUND_MTS
     synth->storage.uiThreadChecksTunings = false;
+#endif
 }
 
 void SurgeGUIEditor::forceLFODisplayRebuild() { lfoDisplay->repaint(); }
@@ -3201,7 +3205,7 @@ void SurgeGUIEditor::savePatchBackup(bool quiet)
      * 8 GB/s for this. That is the difference between the hash doubling the cost of a backup and
      * it being a tenth of it.
      */
-    size_t hash{0xcbf29ce484222325ULL};
+    size_t hash{static_cast<size_t>(0xcbf29ce484222325ULL)};
     const auto *bytes = (const unsigned char *)data;
     unsigned int i = 0;
 

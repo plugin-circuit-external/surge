@@ -609,7 +609,10 @@ float SpectrumDisplay::interpolate(const float y0, const float y1,
 Oscilloscope::Oscilloscope(SurgeGUIEditor *e, SurgeStorage *s)
     : editor_(e), storage_(s), forward_fft_(internal::fftOrder),
       window_(internal::fftSize, juce::dsp::WindowingFunction<float>::hann), pos_(0),
-      complete_(false), fft_thread_(std::bind(std::mem_fn(&Oscilloscope::pullData), this)),
+      complete_(false),
+#if !SURGE_NO_THREADS
+      fft_thread_(std::bind(std::mem_fn(&Oscilloscope::pullData), this)),
+#endif
       channel_selection_(STEREO), scope_mode_(SPECTRUM), left_chan_button_("L"),
       right_chan_button_("R"), scope_mode_button_(*this), background_(s), spectrum_(e, s),
       spectrum_parameters_(e, s, this), waveform_(e, s), waveform_parameters_(e, s, this)
@@ -680,7 +683,10 @@ Oscilloscope::~Oscilloscope()
         channel_selection_ = OFF;
         channels_off_.notify_all();
     }
-    fft_thread_.join();
+    if (fft_thread_.joinable())
+    {
+        fft_thread_.join();
+    }
     // Data thread can perform subscriptions, so do a final unsubscribe after it's done.
     storage_->audioOut.unsubscribe();
 }
@@ -1372,6 +1378,9 @@ void Oscilloscope::SpectrumParameters::resized()
 
 void Oscilloscope::updateDrawing()
 {
+#if SURGE_NO_THREADS
+    pullData();
+#endif
     std::lock_guard l(data_lock_);
     if (channel_selection_ != OFF)
     {
@@ -1591,6 +1600,9 @@ void Oscilloscope::pullData()
             // We want to unsubscribe and sleep if we aren't going to be looking at the data, to
             // prevent useless accumulation and CPU usage.
             storage_->audioOut.unsubscribe();
+#if SURGE_NO_THREADS
+            return;
+#endif
             channels_off_.wait(l, [this]() {
                 return channel_selection_ != OFF || complete_.load(std::memory_order_seq_cst);
             });
@@ -1599,11 +1611,17 @@ void Oscilloscope::pullData()
         }
         ChannelSelect cs = channel_selection_;
 
+#if SURGE_NO_THREADS
+        storage_->audioOut.subscribe();
+#endif
         std::pair<std::vector<float>, std::vector<float>> data = storage_->audioOut.popall();
         std::vector<float> &dataL = data.first;
         std::vector<float> &dataR = data.second;
         if (dataL.empty())
         {
+#if SURGE_NO_THREADS
+            return;
+#endif
             // Sleep for long enough to accumulate about 4096 samples, or half that in waveform
             // mode.
             ScopeMode mode = scope_mode_;

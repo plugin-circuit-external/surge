@@ -54,8 +54,8 @@
 #endif
 
 // Both of these are ours, so only the JUCE 8 fork has them. With no menu query the VKB cannot
-// tell a menu from any other modal, so #5480 stands on JUCE 7.
-#if JUCE_VERSION >= 0x080000
+// tell a menu from any other modal, so #5480 stands on JUCE 7 and on a JUCE 8 without our patches.
+#if JUCE_VERSION >= 0x080000 && !SURGE_STOCK_JUCE
 #define SST_JUCE_ANY_MENU_ACTIVE() juce::PopupMenu::isAnyMenuActive()
 #define SST_JUCE_VKB_RELEASE_HELD_KEYS() resetAnyKeysInUse()
 #else

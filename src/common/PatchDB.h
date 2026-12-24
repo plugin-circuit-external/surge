@@ -128,6 +128,10 @@ struct PatchDB
      * Returns a moment-in-time snapshot of number of jobs in the processing queue
      */
     int numberOfJobsOutstanding();
+#if SURGE_NO_THREADS
+    // Without a worker thread, somebody has to call this regularly while jobs are outstanding
+    void runQueuedWork();
+#endif
     /*
      * Waits for the processing queue to drain. Obviously don't call this from the processing
      * queue. The max timeout in ms is the longest wait and at the end it returns the

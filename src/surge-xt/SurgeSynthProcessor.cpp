@@ -20,7 +20,11 @@
  * https://github.com/surge-synthesizer/surge
  */
 
+#if !SURGE_HEADLESS
 #include "SurgeSynthEditor.h"
+#else
+#include "juce_audio_formats/juce_audio_formats.h"
+#endif
 #include "SurgeSynthProcessor.h"
 #include "DebugHelpers.h"
 #include "version.h"
@@ -1561,11 +1565,18 @@ void SurgeSynthProcessor::setupSurgeSynthesizerDI()
 //==============================================================================
 bool SurgeSynthProcessor::hasEditor() const
 {
+#if SURGE_HEADLESS
+    return false;
+#else
     return true; // (change this to false if you choose to not supply an editor)
+#endif
 }
 
 juce::AudioProcessorEditor *SurgeSynthProcessor::createEditor()
 {
+#if SURGE_HEADLESS
+    return nullptr;
+#else
     if (surge)
     {
         return new SurgeSynthEditor(*this);
@@ -1574,6 +1585,7 @@ juce::AudioProcessorEditor *SurgeSynthProcessor::createEditor()
     {
         return new SurgeSynthStartupErrorEditor(*this);
     }
+#endif
 }
 
 //==============================================================================
@@ -1583,11 +1595,13 @@ void SurgeSynthProcessor::getStateInformation(juce::MemoryBlock &destData)
         return;
 
     surge->populateDawExtraState();
+#if !SURGE_HEADLESS
     auto sse = dynamic_cast<SurgeSynthEditor *>(getActiveEditor());
     if (sse)
     {
         sse->populateForStreaming(surge.get());
     }
+#endif
 
     void *data = nullptr; // Surge instance owns this on return
     unsigned int stateSize = surge->saveRaw(&data);
@@ -1862,7 +1876,9 @@ void SurgeMacroToJuceParamAdapter::setValue(float f)
 }
 //==============================================================================
 // This creates new instances of the plugin..
+#if !SURGE_HEADLESS
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() { return new SurgeSynthProcessor(); }
+#endif
 
 #if 0
 void *JUCE_CALLTYPE clapJuceExtensionCustomFactory(const char *)

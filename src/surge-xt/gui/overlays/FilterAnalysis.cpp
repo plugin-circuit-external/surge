@@ -44,7 +44,9 @@ struct FilterAnalysisEvaluator
     FilterAnalysis *an;
     FilterAnalysisEvaluator(FilterAnalysis *a) : an(a)
     {
+#if !SURGE_NO_THREADS
         analysisThread = std::make_unique<std::thread>(callRunThread, this);
+#endif
     }
     ~FilterAnalysisEvaluator()
     {
@@ -53,7 +55,10 @@ struct FilterAnalysisEvaluator
             continueWaiting = false;
         }
         cv.notify_one();
-        analysisThread->join();
+        if (analysisThread)
+        {
+            analysisThread->join();
+        }
     }
 
     static void callRunThread(FilterAnalysisEvaluator *that) { that->runThread(); }
@@ -65,6 +70,9 @@ struct FilterAnalysisEvaluator
         {
             if (lastIB == inboundUpdates)
             {
+#if SURGE_NO_THREADS
+                return;
+#endif
                 auto lock = std::unique_lock<std::mutex>(dataLock);
                 cv.wait(lock);
             }
@@ -115,7 +123,11 @@ struct FilterAnalysisEvaluator
             gain = powf(2.f, g / 18.f);
             inboundUpdates++;
         }
+#if SURGE_NO_THREADS
+        runThread();
+#else
         cv.notify_one();
+#endif
     }
 
     std::pair<std::vector<float>, std::vector<float>> dataCopy;

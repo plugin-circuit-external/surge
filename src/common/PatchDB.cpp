@@ -509,6 +509,11 @@ CREATE TABLE IF NOT EXISTS Favorites (
             return;
         // We know this is called in the lock so can manipulate pathQ properly
         haveOpenedForWriteOnce = true;
+#if SURGE_NO_THREADS
+        enqueueWorkItem(new EnQSetup());
+        loadQueueFunction();
+        return;
+#endif
         qThread = std::thread([this]() { this->loadQueueFunction(); });
 
         {
@@ -527,7 +532,10 @@ CREATE TABLE IF NOT EXISTS Favorites (
         {
             keepRunning = false;
             qCV.notify_all();
-            qThread.join();
+            if (qThread.joinable())
+            {
+                qThread.join();
+            }
             // clean up all the prepared statements
             if (dbh)
                 sqlite3_close(dbh);
@@ -655,7 +663,11 @@ CREATE TABLE IF NOT EXISTS Favorites (
     std::atomic<bool> waiting{false};
     void loadQueueFunction()
     {
+#if SURGE_NO_THREADS
+        static constexpr auto transChunkSize = 1; // PatchDB::runQueuedWork runs in the UI's frames
+#else
         static constexpr auto transChunkSize = 10; // How many FXP to load in a single txn
+#endif
         int lock_retries{0};
         while (keepRunning)
         {
@@ -667,6 +679,9 @@ CREATE TABLE IF NOT EXISTS Favorites (
                 {
                     if (dbh)
                         closeDb();
+#if SURGE_NO_THREADS
+                    return;
+#endif
                     waiting = true;
                     qCV.wait(lk);
                     waiting = false;
@@ -769,6 +784,9 @@ CREATE TABLE IF NOT EXISTS Favorites (
                     }
                 }
             }
+#if SURGE_NO_THREADS
+            return;
+#endif
         }
     }
 
@@ -1553,6 +1571,16 @@ PatchDB::readAllPatchPathsWithIdAndModTime()
     }
     return res;
 }
+
+#if SURGE_NO_THREADS
+void PatchDB::runQueuedWork()
+{
+    if (worker->haveOpenedForWriteOnce)
+    {
+        worker->loadQueueFunction();
+    }
+}
+#endif
 
 int PatchDB::numberOfJobsOutstanding()
 {

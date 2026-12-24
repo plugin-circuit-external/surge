@@ -495,6 +495,7 @@ void SurgeJUCELookAndFeel::drawPopupMenuSectionHeaderWithOptions(Graphics &graph
 // while the feedback loop mute button is a sibling of it.
 static bool isInAudioDeviceSettings(const Component &c)
 {
+#ifndef __wasm__
     if (auto *parent = c.getParentComponent())
     {
         for (auto *sibling : parent->getChildren())
@@ -507,6 +508,9 @@ static bool isInAudioDeviceSettings(const Component &c)
     }
 
     return c.findParentComponentOfClass<AudioDeviceSelectorComponent>() != nullptr;
+#else
+    return false;
+#endif
 }
 
 void SurgeJUCELookAndFeel::drawToggleButton(Graphics &g, ToggleButton &button,

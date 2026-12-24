@@ -167,6 +167,15 @@ class alignas(16) SurgeSynthesizer
     bool load_fx_needed;
 
     /*
+     * Patches, wavetables, oscillator types and effects load in process() (or in a thread it
+     * starts). A host of this class which has a main thread to do that on sets this flag: process()
+     * then leaves whatever is queued alone, and the host keeps it from running while it calls
+     * processAudioThreadOpsWhenAudioEngineUnavailable(true).
+     */
+    bool loadOutsideProcess{false};
+    bool hasQueuedLoads() const;
+
+    /*
      * FX Lifecycle events happen on the audio thread but is read in the openOrRecreateEditor
      * so if you swpan or init the fx[s] object lock this mutex
      */

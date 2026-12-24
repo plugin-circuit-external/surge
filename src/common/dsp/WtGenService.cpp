@@ -100,7 +100,9 @@ int WtGenService::denseIdx(int scene, int osc) { return scene * n_oscs + osc; }
 
 void WtGenService::ensureStarted()
 {
+#if !SURGE_NO_THREADS
     std::call_once(startFlag, [this]() { thread = std::thread([this]() { runThread(); }); });
+#endif
 }
 
 std::future<WtGenJobResponse> WtGenService::submit(WtGenJobRequest request, bool front)
@@ -128,7 +130,11 @@ std::future<WtGenJobResponse> WtGenService::submit(WtGenJobRequest request, bool
         }
     }
 
+#if SURGE_NO_THREADS
+    runThread();
+#else
     queueCV.notify_one();
+#endif
 
     return fut;
 }
@@ -150,6 +156,12 @@ void WtGenService::runThread()
     for (;;)
     {
         std::unique_lock<std::mutex> lk(queueLock);
+#if SURGE_NO_THREADS
+        if (queue.empty())
+        {
+            return;
+        }
+#endif
         queueCV.wait(lk, [this]() { return !running || !queue.empty(); });
         if (!running && queue.empty())
         {

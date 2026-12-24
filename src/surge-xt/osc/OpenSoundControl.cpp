@@ -151,6 +151,9 @@ bool OpenSoundControl::initOSCIn(int port)
         return false;
     }
 
+#ifdef __wasm__
+    return false; // no sockets
+#else
     // Build a DatagramSocket so we can clear SO_REUSEADDR to get us port hijack protection
     auto sock = std::make_unique<juce::DatagramSocket>(false);
     int handle = sock->getRawSocketHandle();
@@ -214,6 +217,7 @@ bool OpenSoundControl::initOSCIn(int port)
     }
 
     return true;
+#endif
 }
 
 // Scan a range of ports starting at startPort, stopping at the first successfull bind

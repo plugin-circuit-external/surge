@@ -4610,6 +4610,28 @@ void loadPatchInBackgroundThread(SurgeSynthesizer *sy)
     return;
 }
 
+bool SurgeSynthesizer::hasQueuedLoads() const
+{
+    if (rawLoadEnqueued || patchid_queue >= 0 || has_patchid_file || load_fx_needed)
+    {
+        return true;
+    }
+
+    for (const auto &sc : storage.getPatch().scene)
+    {
+        for (const auto &osc : sc.osc)
+        {
+            if (osc.queue_type > -1 || osc.queue_xmldata || osc.wt.queue_id != -1 ||
+                osc.wt.queue_filename[0] || osc.wt.queue_reslice)
+            {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
 void SurgeSynthesizer::processAudioThreadOpsWhenAudioEngineUnavailable(bool dangerMode)
 {
     if (!audio_processing_active || dangerMode)
@@ -4705,9 +4727,13 @@ void SurgeSynthesizer::enqueueFXOff(int whichFX)
 
 void SurgeSynthesizer::processControl()
 {
-    processEnqueuedPatchIfNeeded();
+    if (!loadOutsideProcess)
+    {
+        processEnqueuedPatchIfNeeded();
 
-    storage.perform_queued_wtloads();
+        storage.perform_queued_wtloads();
+    }
+
     int sm = storage.getPatch().scenemode.val.i;
     // TODO: FIX SCENE ASSUMPTION
     bool playA = (sm == sm_split) || (sm == sm_dual) || (sm == sm_chsplit) ||
@@ -4856,7 +4882,8 @@ void SurgeSynthesizer::processControl()
         }
     }
 
-    loadOscalgos();
+    if (!loadOutsideProcess)
+        loadOscalgos();
 
     int n = storage.getPatch().modulation_global.size();
     for (int i = 0; i < n; i++)
@@ -4879,7 +4906,7 @@ void SurgeSynthesizer::processControl()
         switch_toggled_queued = false;
     }
 
-    if (load_fx_needed)
+    if (load_fx_needed && !loadOutsideProcess)
         loadFx(false, false);
 
     if (fx_suspend_bitmask)
@@ -4968,7 +4995,7 @@ void SurgeSynthesizer::process()
         retriggerHeldNotesAfterPatchLoad();
     }
 
-    if (patchid_queue >= 0 || has_patchid_file)
+    if (!loadOutsideProcess && (patchid_queue >= 0 || has_patchid_file))
     {
         masterfade = max(0.f, masterfade - 0.05f);
         mfade = masterfade * masterfade;
