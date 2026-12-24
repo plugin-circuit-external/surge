@@ -116,7 +116,11 @@ public:
     void remoteValue (juce::uint32 id)
     {
         if (auto* parameter = bridge.findParameter (id))
-            values[(size_t) parameter->getParameterIndex()] = parameter->getValue();
+            remoteValue (*parameter);
+    }
+    void remoteValue (const juce::AudioProcessorParameter& parameter)
+    {
+        values[(size_t) parameter.getParameterIndex()] = parameter.getValue();
     }
 
 private:
@@ -423,6 +427,35 @@ void sendListening()
     }
 }
 
+/** A MIDI controller moved a parameter or macro of the module. */
+void receiveControlled (const surge_wclap::ControlledFrame& f)
+{
+    auto& synth = *app->processor->surge;
+    const auto& parameters = synth.storage.getPatch().param_ptr;
+
+    if (f.index >= n_total_params && f.index < n_total_params + n_customcontrollers)
+    {
+        auto* macro = app->processor->macrosById[(size_t) (f.index - n_total_params)];
+        macro->setValue (f.value);
+        app->sync->remoteValue (*macro);
+    }
+    else if (f.index >= 0 && f.index < (int) parameters.size() && parameters[(size_t) f.index] != nullptr)
+    {
+        auto* parameter = parameters[(size_t) f.index];
+        parameter->set_value_f01 (f.value);
+        app->sync->remoteValue (*app->processor->paramsByID[synth.idForParameter (parameter)]);
+
+        // Where the editor looks for it
+        for (size_t i = 0; i < std::size (synth.refresh_ctrl_queue); ++i)
+            if (synth.refresh_ctrl_queue[i] < 0 || synth.refresh_ctrl_queue[i] == f.index)
+            {
+                synth.refresh_ctrl_queue[i] = f.index;
+                synth.refresh_ctrl_queue_value[i] = f.value;
+                break;
+            }
+    }
+}
+
 void receiveFrame (juce::uint8 type, const juce::uint8* payload, size_t size)
 {
     auto& synth = *app->processor->surge;
@@ -452,6 +485,15 @@ void receiveFrame (juce::uint8 type, const juce::uint8* payload, size_t size)
         }
         synth.audio_processing_active = m.running != 0;
         synth.processRunning = 0;
+    }
+    else if (type == surge_wclap::controlled)
+    {
+        for (size_t at = 0; at + sizeof (surge_wclap::ControlledFrame) <= size; at += sizeof (surge_wclap::ControlledFrame))
+        {
+            surge_wclap::ControlledFrame f;
+            std::memcpy (&f, payload + at, sizeof (f));
+            receiveControlled (f);
+        }
     }
     else if (type == surge_wclap::audio)
     {

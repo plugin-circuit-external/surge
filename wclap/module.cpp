@@ -108,7 +108,17 @@ public:
     void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override
     {
         applyEdits(); // the wrapper holds the callback lock
+
+        const auto controllers = hasControllers (midi);
+        std::array<float, n_customcontrollers> before;
+        for (int i = 0; controllers && i < n_customcontrollers; ++i)
+            before[(size_t) i] = surge->getMacroParameterTarget01 (i);
+
         Processor::processBlock (buffer, midi);
+
+        for (int i = 0; controllers && i < n_customcontrollers; ++i)
+            if (surge->getMacroParameterTarget01 (i) != before[(size_t) i])
+                macrosMoved.fetch_or (1u << i, std::memory_order_relaxed);
     }
 
     void getStateInformation (juce::MemoryBlock& block) override
@@ -144,9 +154,20 @@ public:
             catchUp();
     }
 
+    /** The macros a MIDI controller moved since the last call, one bit each. */
+    unsigned takeMovedMacros() noexcept { return macrosMoved.exchange (0, std::memory_order_relaxed); }
+
     bool needsLoad() const noexcept { return surge != nullptr && surge->hasQueuedLoads(); }
 
 private:
+    static bool hasControllers (const juce::MidiBuffer& midi) noexcept
+    {
+        for (const auto event : midi)
+            if (event.numBytes > 0 && (event.data[0] & 0xf0) == 0xb0)
+                return true;
+        return false;
+    }
+
     /** With the callback lock held. */
     void applyEdits()
     {
@@ -178,6 +199,7 @@ private:
     }
 
     EditQueue waiting, applied;
+    std::atomic<unsigned> macrosMoved { 0 };
     size_t numOnTheWay = 0; // main thread
     juce::uint32 lastPost = 0;
 };
@@ -285,6 +307,19 @@ struct SurgePage final : wclap_juce::PageExtension
         m.sustain = synth.sustainpedalCC;
         m.running = synth.audio_processing_active;
         send (meters, &m, sizeof (m));
+
+        // Upstream's editor empties this queue itself
+        ControlledFrame moved[std::extent_v<decltype (SurgeSynthesizer::refresh_ctrl_queue)> + n_customcontrollers];
+        size_t numMoved = 0;
+        for (size_t i = 0; i < std::size (synth.refresh_ctrl_queue); ++i)
+            if (const auto index = std::exchange (synth.refresh_ctrl_queue[i], -1); index >= 0)
+                moved[numMoved++] = { index, synth.refresh_ctrl_queue_value[i] };
+        const auto macros = p.takeMovedMacros();
+        for (int i = 0; i < n_customcontrollers; ++i)
+            if ((macros & 1u << i) != 0)
+                moved[numMoved++] = { n_total_params + i, synth.getMacroParameterTarget01 (i) };
+        if (numMoved > 0)
+            send (controlled, moved, numMoved * sizeof (moved[0]));
 
         if (synth.storage.audioOut.subscribed())
         {

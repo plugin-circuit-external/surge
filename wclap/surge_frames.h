@@ -14,6 +14,7 @@
         zoom       both       i32 percent. UI -> DSP when it changes, and 0 to ask for the one kept. DSP -> UI: -1 for none
         meters     DSP -> UI  MetersFrame, 30 times a second
         audio      DSP -> UI  f32 left..., f32 right...: the output since the last one, while the oscilloscope is open
+        controlled DSP -> UI  what MIDI controllers moved: ControlledFrame each
 
     Parts from open-webclap's ports/surge-xt/surge_frames.h (MIT, LICENSE-open-webclap).
 */
@@ -41,7 +42,8 @@ enum Frame : juce::webclap::protocol::uint8
     scope,
     zoom,
     meters,
-    audio
+    audio,
+    controlled
 };
 
 struct RoutingFrame
@@ -64,6 +66,12 @@ struct LearnFrame
     int32_t parameterFromCC = -1, macroFromCC = -1, parameterFromNote = -1;
 
     bool operator== (const LearnFrame&) const = default;
+};
+
+struct ControlledFrame
+{
+    int32_t index; // of the parameter in the patch, or n_total_params + macro
+    float value;
 };
 
 struct MetersFrame
