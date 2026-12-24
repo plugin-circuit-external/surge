@@ -87,3 +87,16 @@ url = "https://fontlibrary.org/en/font/indie-flower"
 copyright = ["Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"]
 paths = ["resources/fonts/IndieFlower.ttf"]
 notice = ["kit:licenses/fonts/OFL-1.1.txt"]
+
+[[component]]
+name = "SmoothedValue from JUCE"
+license = "ISC"
+url = "https://github.com/juce-framework/JUCE"
+paths = ["src/common/dsp/effects/chowdsp/shared/SmoothedValue.h"]
+notice = ["src/common/dsp/effects/chowdsp/shared/SmoothedValue.h:26-40"]
+
+[[component]]
+name = "omega.h"
+license = "MIT"
+paths = ["src/common/dsp/effects/chowdsp/shared/omega.h"]
+notice = ["src/common/dsp/effects/chowdsp/shared/omega.h"]
