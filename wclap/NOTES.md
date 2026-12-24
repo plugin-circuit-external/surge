@@ -21,6 +21,7 @@ Tried by hand in the kit's test host (Chromium), besides what the check covers:
 - **Changes that reload the patch cut the sound.** Patches, wavetables, oscillator and effect types, MPE and every other
   edit without its own message in `surge_frames.h` reach the module as a whole state. Loading one is a short silence
   instead of Surge's fade. Held notes stop unless "Retrigger Held Notes on Patch Load" is on (Surge's own default: off).
+  That setting, soft takeover and the smoothing modes start at Surge's defaults whenever the editor opens.
 - **Files are not kept.** Saved patches, skins, settings and favourites live in the editor's memory until it closes. The
   patch itself is in the host's state.
 - **Third-party patches, wavetables and impulses are left out** (430 MB). `-DSURGE_WCLAP_THIRD_PARTY=ON` includes them;

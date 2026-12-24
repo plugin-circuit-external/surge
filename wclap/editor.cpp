@@ -318,6 +318,7 @@ struct App
     int lastWidth = 0, lastHeight = 0;
     int32_t sentZoom = -1, keptZoom = -1, sentScope = -1;
     surge_wclap::LearnFrame sentLearn;
+    surge_wclap::SettingsFrame sentSettings;
     bool zoomAnswered = false;
     double pixelRatio = 1.0, startTime = -1.0;
 };
@@ -418,6 +419,14 @@ void sendListening()
     {
         app->sentLearn = now;
         app->bridge->sendPluginFrame (surge_wclap::learn, &now, sizeof (now));
+    }
+
+    if (const surge_wclap::SettingsFrame now { synth.storage.retriggerHeldNotesOnPatchChange, synth.midiSoftTakeover,
+                                               (int32_t) synth.storage.smoothingMode, (int32_t) synth.storage.pitchSmoothingMode };
+        ! (now == app->sentSettings))
+    {
+        app->sentSettings = now;
+        app->bridge->sendPluginFrame (surge_wclap::settings, &now, sizeof (now));
     }
 
     if (const int32_t open = synth.storage.audioOut.subscribed(); open != app->sentScope)

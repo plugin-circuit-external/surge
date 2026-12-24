@@ -253,6 +253,20 @@ struct SurgePage final : wclap_juce::PageExtension
                 return;
             }
 
+            case settings:
+            {
+                const auto f = r.get<SettingsFrame>();
+                if (r.ok)
+                    p.post ([f] (SurgeSynthesizer& synth)
+                            {
+                                synth.storage.retriggerHeldNotesOnPatchChange = f.retriggerHeldNotes != 0;
+                                synth.midiSoftTakeover = f.softTakeover != 0;
+                                synth.storage.pitchSmoothingMode = (Modulator::SmoothingMode) f.pitchSmoothing;
+                                synth.changeModulatorSmoothing ((Modulator::SmoothingMode) f.smoothing);
+                            });
+                return;
+            }
+
             case routings: receiveRoutings (p, payload, size); break;
             case flags:    receiveFlags (p, payload, size); break;
 
