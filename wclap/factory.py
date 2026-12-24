@@ -13,6 +13,8 @@ files = []
 for folder, folders, names in os.walk(source):
     if folder == source:
         folders[:] = [name for name in folders if name not in skip]
+    if folder == os.path.join(source, "skins"):
+        folders[:] = [name for name in folders if name != "Tutorials"]  # for people who draw skins, with fonts of others
     folders.sort()
     for name in sorted(names):
         if name == ".DS_Store":

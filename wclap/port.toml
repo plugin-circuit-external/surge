@@ -1,0 +1,89 @@
+title = "Surge XT"
+description = "Hybrid synthesizer"
+authors = ["Surge Synth Team"]
+license = "GPL-3.0-or-later"
+# The factory impulse responses and wavetables are part of Surge XT
+own = ["resources/data"]
+
+[upstream]
+repository = "https://github.com/surge-synthesizer/surge"
+commit = "93d4e2b14cdb7c1cef254d29bf61af690d17d1ca"
+changes = "Built for WebAssembly, with the editor as a separate web module and without the patches, wavetables and impulse responses of third parties."
+
+[[component]]
+name = "Mutable Instruments Plaits, Clouds"
+license = "MIT"
+url = "https://github.com/pichenettes/eurorack"
+paths = ["libs/eurorack/eurorack/plaits", "libs/eurorack/eurorack/clouds", "libs/eurorack/special_include"]
+notice = ["libs/eurorack/eurorack/plaits/dsp/voice.h"]
+
+[[component]]
+name = "Lua"
+license = "MIT"
+url = "https://www.lua.org"
+revision = "5.2.4"
+paths = ["libs/lua/lua-5.2.4", "libs/lua/surge-lua-openlibs.c"]
+notice = ["libs/lua/lua-5.2.4/src/lua.h:420-441"]
+
+[[component]]
+name = "Lua BitOp"
+license = "MIT"
+url = "https://bitop.luajit.org"
+revision = "1.0.4"
+paths = ["libs/lua/luabitop-1.0.4"]
+notice = ["libs/lua/luabitop-1.0.4/bit.c"]
+
+[[component]]
+name = "PFFFT"
+license = "UCAR AND MIT AND BSD-3-Clause"
+url = "https://bitbucket.org/jpommier/pffft"
+paths = ["libs/pffft"]
+notice = ["libs/pffft/pffft.h", "libs/pffft/fft_convolve.hpp", "libs/pffft/pffft-detail.hpp"]
+
+[[component]]
+name = "SQLite"
+license = "blessing"
+url = "https://www.sqlite.org"
+revision = "3.23.3"
+paths = ["libs/sqlite-3.23.3"]
+notice = ["libs/sqlite-3.23.3/sqlite3.h"]
+
+[[component]]
+name = "strnatcmp"
+license = "Zlib"
+url = "https://github.com/sourcefrog/natsort"
+paths = ["libs/sst/sst-plugininfra/libs/strnatcmp"]
+notice = ["libs/sst/sst-plugininfra/libs/strnatcmp/sst/plugininfra/strnatcmp.h"]
+
+[[component]]
+name = "TinyXML"
+license = "Zlib"
+url = "https://sourceforge.net/projects/tinyxml"
+paths = ["libs/sst/sst-plugininfra/libs/tinyxml"]
+notice = ["libs/sst/sst-plugininfra/libs/tinyxml/include/tinyxml/tinyxml.h"]
+
+[[component]]
+name = "Lato"
+kind = "font"
+license = "OFL-1.1"
+url = "https://www.latofonts.com"
+paths = ["resources/fonts/Lato-Regular.ttf", "resources/fonts/Lato-Bold.ttf", "resources/fonts/Lato-Italic.ttf", "resources/fonts/Lato-BoldItalic.ttf"]
+notice = ["resources/fonts/OFL.txt"]
+
+[[component]]
+name = "Fira Mono"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/mozilla/Fira"
+copyright = ["Digitized data copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A."]
+paths = ["resources/fonts/FiraMono-Regular.ttf"]
+notice = ["kit:licenses/fonts/OFL-1.1.txt"]
+
+[[component]]
+name = "Indie Flower"
+kind = "font"
+license = "OFL-1.1"
+url = "https://fontlibrary.org/en/font/indie-flower"
+copyright = ["Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)"]
+paths = ["resources/fonts/IndieFlower.ttf"]
+notice = ["kit:licenses/fonts/OFL-1.1.txt"]
