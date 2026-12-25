@@ -107,3 +107,12 @@ license = "BSD-2-Clause"
 url = "https://github.com/ddiakopoulos/MoogLadders"
 paths = ["libs/sst/sst-filters/include/sst/filters/VintageLadders.h"]
 notice = ["libs/sst/sst-filters/include/sst/filters/VintageLadders.h:83-102"]
+
+# In the same file, which says "Original implementation: Victor Lazzarini for CSound5"
+[[component]]
+name = "Ladder filter by Victor Lazzarini, from Csound 5"
+license = "LGPL-2.1-or-later"
+url = "https://github.com/csound/csound"
+copyright = ["Copyright (c) Victor Lazzarini, 2004"]
+note = "modified, in sst-filters"
+notice = ["wclap/licenses/LGPL-2.1.txt"]
