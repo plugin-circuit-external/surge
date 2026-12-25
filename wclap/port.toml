@@ -100,3 +100,10 @@ name = "omega.h"
 license = "MIT"
 paths = ["src/common/dsp/effects/chowdsp/shared/omega.h"]
 notice = ["src/common/dsp/effects/chowdsp/shared/omega.h"]
+
+[[component]]
+name = "Ladder filter by Miller Puckette (bob~)"
+license = "BSD-2-Clause"
+url = "https://github.com/ddiakopoulos/MoogLadders"
+paths = ["libs/sst/sst-filters/include/sst/filters/VintageLadders.h"]
+notice = ["libs/sst/sst-filters/include/sst/filters/VintageLadders.h:83-102"]
