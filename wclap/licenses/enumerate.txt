@@ -1,0 +1,6 @@
+enumerate(), from "Python-Like enumerate() In C++17" by Nathan Reed
+https://www.reedbeta.com/blog/python-like-enumerate-in-cpp17/
+© Nathan Reed. Licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/, which also says that the material comes without warranties.
+
+It was put into the namespace of sst-cpputils, and laid out anew there.

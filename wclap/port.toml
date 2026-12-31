@@ -116,3 +116,11 @@ url = "https://github.com/csound/csound"
 copyright = ["Copyright (c) Victor Lazzarini, 2004"]
 note = "modified, in sst-filters"
 notice = ["wclap/licenses/LGPL-2.1.txt"]
+
+[[component]]
+name = "enumerate() by Nathan Reed"
+license = "CC-BY-4.0"
+url = "https://www.reedbeta.com/blog/python-like-enumerate-in-cpp17/"
+copyright = ["© Nathan Reed"]
+note = "in sst-cpputils, with small changes"
+notice = ["wclap/licenses/enumerate.txt"]
