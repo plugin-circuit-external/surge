@@ -57,4 +57,7 @@ instead, and is correct.
 | `platform/juce/JuceAPICope.h` | `SURGE_STOCK_JUCE`: builds without the functions of Surge's JUCE fork |
 | `common/globals.h`, `surge-xt/gui/SurgeGUIEditor.cpp`, `surge-xt/gui/SurgeJUCELookAndFeel.cpp` | Small guards for the compiler and missing modules |
 
+tuning-library reads the lines of tuning files with a function from a gist without a licence. It isn't in the bundle:
+`shim/getline.h` is written anew, and `CMakeLists.txt` puts it into a copy of the library.
+
 No sound, parameter, id or state format was changed.

@@ -78,6 +78,23 @@ else()
     target_link_libraries(surge_lua PUBLIC setjmp wasi-emulated-process-clocks)
 endif()
 
+# Reading a line is from a gist without a licence in the original: wclap/shim/getline.h does it here, in a copy of the library
+set(TUNINGS "${CMAKE_CURRENT_BINARY_DIR}/tuning-library")
+foreach(header Tunings.h TuningsConcepts.h TuningsImpl.h)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${LIBS}/tuning-library/include/${header}")
+    file(READ "${LIBS}/tuning-library/include/${header}" text)
+    if(header STREQUAL "TuningsImpl.h")
+        string(REPLACE "#include <math.h>\n" "#include <math.h>\n#include \"getline.h\"\n" text "${text}")
+        string(REPLACE "// Thank you to: https://gist.github.com/josephwb/df09e3a71679461fc104\ninline std::istream &getlineEndingIndependent(std::istream &is, std::string &t)\n{"
+            "#if 0\n{" text "${text}")
+        string(REPLACE "inline double locale_atof(" "#endif\ninline double locale_atof(" text "${text}")
+        if(NOT text MATCHES "getline\\.h.*#if 0.*#endif" OR text MATCHES "gist")
+            message(FATAL_ERROR "tuning-library is not the version this expects")
+        endif()
+    endif()
+    file(CONFIGURE OUTPUT "${TUNINGS}/${header}" CONTENT "${text}" @ONLY)
+endforeach()
+
 file(GLOB ZSTD_SOURCES "${LIBS}/zstd/lib/common/*.c" "${LIBS}/zstd/lib/compress/*.c" "${LIBS}/zstd/lib/decompress/*.c")
 add_library(surge_support STATIC ${ZSTD_SOURCES}
     plugininfra_wclap.cpp
@@ -96,7 +113,7 @@ target_include_directories(surge_support PUBLIC
     "${LIBS}/sst/sst-plugininfra/libs/strnatcmp" "${LIBS}/simde" "${LIBS}/fmt/include" "${LIBS}/binn/include"
     "${LIBS}/sqlite-3.23.3" "${LIBS}/zstd/lib"
     "${LIBS}/r8brain-free-src" "${LIBS}/pffft" # this order: both have a pffft.h, LuaSupport.h wants the first
-    "${LIBS}/tuning-library/include" "${LIBS}/PEGTL/include"
+    "${TUNINGS}" "${LIBS}/PEGTL/include"
     PRIVATE "${LIBS}/binn/include/binn" "${LIBS}/sst/sst-plugininfra/libs/tinyxml/include/tinyxml")
 target_compile_definitions(surge_support PUBLIC TIXML_USE_STL=1
     SIMDE_FLOAT16_API=1 # portable: simde picks _Float16 for WASI, which clang doesn't have there
