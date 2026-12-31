@@ -26,6 +26,8 @@ Tried by hand in the kit's test host (Chromium), besides what the check covers:
   patch itself is in the host's state.
 - **Third-party patches, wavetables and impulses are left out** (430 MB). `-DSURGE_WCLAP_THIRD_PARTY=ON` includes them;
   that build is untested.
+- **As in the original:** some settings sound without a key or go on after it, at about -50 dBFS in one of six random patches. Surge XT
+  1.3.4 does the same with the same patch.
 - **No OSC, no MTS-ESP.** Their menus are there, OSC can't be started.
 - **Lua is plain Lua 5.2.4**, Surge's own fallback, not LuaJIT, in both halves.
 - The first patch search downloads and indexes every factory patch, one per frame, and shows a countdown.
