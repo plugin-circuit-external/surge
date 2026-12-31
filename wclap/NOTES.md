@@ -55,9 +55,13 @@ instead, and is correct.
 | `surge-xt/SurgeSynthProcessor.cpp` | `SURGE_HEADLESS`: no editor code in the module |
 | `surge-xt/osc/OpenSoundControl.cpp` | OSC input reports failure in WebAssembly |
 | `platform/juce/JuceAPICope.h` | `SURGE_STOCK_JUCE`: builds without the functions of Surge's JUCE fork |
+| `common/SurgeStorage.cpp`, `common/WellFormedUTF8.h` | The check of UTF-8 text, see below |
 | `common/globals.h`, `surge-xt/gui/SurgeGUIEditor.cpp`, `surge-xt/gui/SurgeJUCELookAndFeel.cpp` | Small guards for the compiler and missing modules |
 
 tuning-library reads the lines of tuning files with a function from a gist without a licence. It isn't in the bundle:
 `shim/getline.h` is written anew, and `CMakeLists.txt` puts it into a copy of the library.
+
+`common/WellFormedUTF8.h` is written anew from a specification, instead of the check of UTF-8 text that came from a web page without a
+licence. It also refuses overlong forms, surrogates and numbers above U+10FFFF, which the original let through.
 
 No sound, parameter, id or state format was changed.
